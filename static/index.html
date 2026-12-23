@@ -1,0 +1,156 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f4f7fb">
+  <title>WI | Weather Intelligence</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/static/dashboard.css">
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <a class="brand" href="/" aria-label="Weather App">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24"><path d="M12 2.8 5.4 13h5.1l-.9 8.2L18.6 10h-5.2L15 2.8z"/></svg>
+        </span>
+        <span class="brand-name">WI</span>
+        <span class="brand-caption">WEATHER INTELLIGENCE</span>
+      </a>
+      <nav class="primary-nav" aria-label="Main navigation">
+        <!-- <a class="active" href="#overview">Overview</a> -->
+        <!-- <a href="#maps">Weather maps</a>
+        <a href="#history">Historical data</a>
+        <a href="#saved">Saved locations</a> -->
+      </nav>
+
+      <div class="top-actions">
+        <button class="theme-toggle" id="theme-toggle" type="button" aria-label="Switch to dark theme" aria-pressed="false">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.2 15.4A8.5 8.5 0 0 1 8.6 3.8 8.5 8.5 0 1 0 20.2 15.4Z"/></svg>
+          <span id="theme-toggle-label">Dark theme</span>
+        </button>
+        <!-- <button class="avatar" aria-label="Account">X</button> -->
+      </div>
+    </header>
+
+    <main id="overview" class="dashboard">
+      <section class="location-bar" aria-label="Location and date">
+        <div class="location-title">
+          <div class="city-line">
+            <h1>Get Accurate Weather Data</h1>
+            <!-- <span class="live-dot"></span><span class="live-label">SAMPLE DATA</span> -->
+          </div>
+          <p>Location: <span id="location-coordinates">40.71° N, 74.01° W</span> <span>/</span> Local Time: <span id="location-time">Loading…</span></p>
+          <p class="location-address">Address: <span id="location-address">Locating New York, NY…</span></p>
+          <p class="location-status" id="weather-load-status" role="status" aria-live="polite">Loading New York weather…</p>
+        </div>
+        <div class="location-tools">
+          <form class="coordinate-search" id="coordinate-search" aria-label="Search by coordinates">
+            <input type="number" name="latitude" min="-90" max="90" step="any" placeholder="Lat" aria-label="Latitude" required value="40.7128">
+            <input type="number" name="longitude" min="-180" max="180" step="any" placeholder="Lon" aria-label="Longitude" required value="-74.006">
+            <button type="submit" aria-label="Search coordinates" title="Search coordinates">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.2"/><path d="m15.4 15.4 4.2 4.2"/></svg>
+            </button>
+          </form>
+          <span class="visually-hidden" id="coordinate-search-status" aria-live="polite"></span>
+          <div class="unit-selector" role="group" aria-label="Temperature units">
+            <button class="unit-option" type="button" data-unit="C" aria-pressed="true">°C</button>
+            <button class="unit-option" type="button" data-unit="F" aria-pressed="false">°F</button>
+          </div>
+          <span class="visually-hidden" id="temperature-unit-status" aria-live="polite"></span>
+        </div>
+      </section>
+
+      <section class="overview-grid" aria-label="Current weather">
+        <article class="current-card">
+          <div class="current-copy">
+            <div class="eyebrow-row"><span class="eyebrow">CURRENT CONDITIONS</span><span class="updated">10:00 PDT</span></div>
+            <div class="temperature-row">
+              <strong><span data-celsius="18">18°</span></strong>
+              <div class="condition"><span id ="sky_condition">Partly cloudy</span><small></small></div>
+            </div>
+            <!-- <div class="high-low"><span>↗ <span data-celsius="21">21°</span></span><span>↘ <span data-celsius="14">14°</span></span><span>• A mild day along the coast</span></div> -->
+          </div>
+          <!-- <div class="current-art" aria-hidden="true">
+            <svg viewBox="0 0 210 108" class="hero-weather">
+              <defs><linearGradient id="sky" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#cfe8f8"/><stop offset="1" stop-color="#eef6f8"/></linearGradient><linearGradient id="sea" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#89b8c8"/><stop offset="1" stop-color="#668f9e"/></linearGradient></defs>
+              <path fill="url(#sky)" d="M0 0h210v74H0z"/><path fill="#d6e8e7" d="M0 57 25 46l26 9 24-19 27 21 23-14 28 17 21-12 36 18v18H0z"/><path fill="url(#sea)" d="M0 73q30-9 57 0t55 0 51 1 47-4v38H0z"/><path fill="#f5faf8" d="M0 88q27-8 54 0t54 0 54 0 48-3v6q-27 7-54 0t-54 1-54 0-48 2z" opacity=".85"/><circle cx="164" cy="28" r="13" fill="#f9d895" opacity=".85"/>
+            </svg>
+            <svg viewBox="0 0 48 36" class="cloud-icon"><path d="M13 29h22a8 8 0 0 0 .2-16 12 12 0 0 0-22.8 3A6.5 6.5 0 0 0 13 29Z"/><path d="M5 31h14"/></svg>
+          </div> -->
+        </article>
+        <article class="metric-card"><div class="metric-head"><span>Humidity</span><svg viewBox="0 0 24 24"><path d="M12 3s6 6.7 6 11a6 6 0 0 1-12 0c0-4.3 6-11 6-11Z"/><path d="M9.5 15.5a2.5 2.5 0 0 0 2.5 2.5"/></svg></div><strong><span id="current-humidity">72</span><span>%</span></strong><p id="humidity_comment">Comfortable</p>
+          <small>Dew point <span id="current-dew-point" data-celsius="13"></span><span data-temperature-unit>C</span></small>
+        
+        </article>
+        <article class="metric-card"><div class="metric-head"><span>Visibility</span><svg viewBox="0 0 24 24"><path d="M2.5 12s3.5-6 9.5-6 9.5 6 9.5 6-3.5 6-9.5 6-9.5-6-9.5-6Z"/><circle cx="12" cy="12" r="2.5"/></svg></div><strong><span id="current-visibility">16</span><span class="unit">km</span></strong><p id="visibility_comment">Clear horizon</p>
+          <!-- <small>No fog expected</small> -->
+        </article>
+        <article class="metric-card"><div class="metric-head"><span>UV index</span><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.5"/><path d="M12 2v2m0 16v2M4.9 4.9l1.4 1.4m11.4 11.4 1.4 1.4M2 12h2m16 0h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></div><strong><span id="current-uv-index">3</span></strong><p id ='uv_index_comment'>Moderate</p>
+          
+          <!-- <small>Peaks at 5 around noon</small> -->
+        </article>
+
+        <article class="metric-card"><div class="metric-head"><span>Pressure</span><svg viewBox="0 0 24 24"><path d="M4 17a8 8 0 1 1 16 0"/><path d="m12 13 4-4M6 17h12"/></svg></div><strong><span id="current-pressure">1,016</span><span class="unit">hPa</span></strong><p id = "pressure_comment">Steady</p>
+          <!-- <small>↗ 2 hPa since 07:00</small> -->
+        </article>
+      </section>
+
+      <section class="middle-grid">
+        <article class="panel hourly-panel">
+          <div class="panel-heading"><div><h2>Hourly outlook</h2><span>Today / tomorrow</span></div><div class="chart-legend"><span><i class="legend-temp"></i>Temperature (°<span data-temperature-unit>C</span>)</span><span><i class="legend-rain"></i>Rain probability (%)</span></div></div>
+          <div class="chart-wrap">
+            <div class="y-labels" id="hourly-temperature-axis" aria-hidden="true"></div>
+            <svg class="hourly-chart" viewBox="0 0 700 180" preserveAspectRatio="none" role="img" aria-label="Hourly temperature chart"></svg>
+            <div class="right-axis" id="hourly-rain-axis" aria-hidden="true"></div>
+          </div>
+          <div class="hour-row" id="hourly-times"></div>
+          <div class="temp-row" id="hourly-temperatures"></div>
+          <div class="rain-row" id="hourly-rain-chances"></div>
+          <div class="weather-note" id="hourly-summary" aria-live="polite"><span>✳</span> Loading hourly forecast…</div>
+          <p class="visually-hidden" id="hourly-chart-status" role="status"></p>
+        </article>
+
+        <article class="panel forecast-panel">
+          <div class="panel-heading"><div><h2>5-day forecast</h2></div><span class="muted">Oct 3–7</span></div>
+          <div class="forecast-list">
+            <div class="forecast-row"><div class="day"><b>Today</b><small>Oct 3</small></div><span class="weather-symbol partly">☀</span><span class="rain">20%</span><span class="low" data-celsius="14">14°</span><span class="range"><i style="--start:43%;--length:55%"></i></span><b class="high" data-celsius="21">21°</b></div>
+            <div class="forecast-row"><div class="day"><b>Sunday</b><small>Oct 4</small></div><span class="weather-symbol partly">☀</span><span class="rain">5%</span><span class="low" data-celsius="15">15°</span><span class="range"><i style="--start:48%;--length:50%"></i></span><b class="high" data-celsius="23">23°</b></div>
+            <div class="forecast-row"><div class="day"><b>Monday</b><small>Oct 5</small></div><span class="weather-symbol cloudy">☁</span><span class="rain">10%</span><span class="low" data-celsius="15">15°</span><span class="range"><i style="--start:48%;--length:46%"></i></span><b class="high" data-celsius="22">22°</b></div>
+            <div class="forecast-row"><div class="day"><b>Tuesday</b><small>Oct 6</small></div><span class="weather-symbol partly">☀</span><span class="rain">20%</span><span class="low" data-celsius="14">14°</span><span class="range"><i style="--start:43%;--length:44%"></i></span><b class="high" data-celsius="20">20°</b></div>
+            <div class="forecast-row"><div class="day"><b>Wednesday</b><small>Oct 7</small></div><span class="weather-symbol cloudy">☁</span><span class="rain">60%</span><span class="low" data-celsius="13">13°</span><span class="range"><i style="--start:38%;--length:41%"></i></span><b class="high" data-celsius="18">18°</b></div>
+          </div>
+          <div class="forecast-foot"><span>◉</span> Rain probability · Daily low / high in °<span data-temperature-unit>C</span></div>
+        </article>
+      </section>
+
+      <section class="bottom-grid">
+        <article class="panel wind-panel">
+          <div class="panel-heading"><div><h2>Wind</h2></div><span class="muted">10 m above ground</span></div>
+          <div class="wind-content"><div><strong><span id="wind-speed-value">13</span><span> km/h</span></strong><p id="wind-direction-value">From WNW · 292°</p><small>Gusts up to <span id="wind-gust-value">21</span> km/h</small></div><div class="compass" id="wind-compass" aria-label="Wind direction west-northwest"><span class="north">N</span><span class="east">E</span><span class="south">S</span><span class="west">W</span><i class="needle" id="wind-needle"></i><b></b></div></div>
+          <p class="panel-note">A gentle coastal breeze, easing toward evening.</p>
+        </article>
+        <article class="panel air-panel">
+          <div class="panel-heading"><div><h2>Air quality</h2></div><span class="muted">US AQI</span></div>
+          <div class="aqi-reading"><strong id="air-aqi-value">35</strong><span id="air-aqi-category">Good</span></div>
+          <div class="aqi-scale" id="air-aqi-scale" role="progressbar" aria-label="US Air Quality Index" aria-valuemin="0" aria-valuemax="300" aria-valuenow="35"><i></i><i></i><i></i><i></i><i></i></div>
+          <div class="scale-labels"><span>0</span><span>50</span><span>100</span><span>150</span><span>200</span><span>300</span></div>
+          <p class="panel-note" id="air-quality-note">Air quality is satisfactory. Enjoy time outdoors.</p>
+          <div class="pollutants"><div><small>PM2.5</small><b><span id="air-pm25-value">6.3</span> <span>µg/m³</span></b></div><div><small>PM10</small><b><span id="air-pm10-value">16</span> <span>µg/m³</span></b></div><div><small>O₃</small><b><span id="air-ozone-value">28</span> <span>µg/m³</span></b></div></div>
+        </article>
+        <article class="panel daylight-panel">
+          <div class="panel-heading"><div><h2>Sun &amp; daylight</h2></div><span class="muted">11 h 43 m of daylight</span></div>
+          <div class="sun-arc"><svg class="sun-arc-graphic" viewBox="0 0 100 48" preserveAspectRatio="none" aria-hidden="true"><path class="sun-arc-fill" d="M 4 44 Q 50 -10 96 44 L 96 48 L 4 48 Z"></path><path class="sun-arc-line" d="M 4 44 Q 50 -10 96 44"></path></svg><div class="sun-dot"></div><span class="sunrise-time">10:00 AM</span><span class="sunset-time">5:53 PM</span></div>
+          <div class="daylight-times"><div><span class="sun-icon">☼</span><div><small>Sunrise</small><b>7:08 AM</b></div></div><div><span class="sunset-icon">☼</span><div><small>Sunset</small><b>6:51 PM</b></div></div></div>
+          <p class="panel-note">8 h 51 m of daylight remaining</p>
+        </article>
+      </section>
+      <footer class="page-footer"><span></span></footer>
+    </main>
+  </div>
+  <script src="/static/dashboard.js"></script>
+</body>
+</html>
