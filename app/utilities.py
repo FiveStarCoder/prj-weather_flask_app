@@ -4,7 +4,8 @@ import re
 
 from flask import jsonify
 
-from datetime import datetime
+from datetime import datetime, timedelta, timezone as datetime_timezone
+from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 from geopy.geocoders import Nominatim
 
 
@@ -37,7 +38,7 @@ def get_weather_data(payload, weather_type):
 
 
 
-def payload_builder(latitude, longitude, weather_type):
+def payload_builder(latitude, longitude, weather_type="weather"):
     """This function builds the payload for the external api call"""
     
     if weather_type.lower() == 'weather':
@@ -188,6 +189,33 @@ def get_current_daylight_info(weather_data):
 
     return daylightInfo
 
+def get_location_current_datetime(weather_data):
+    """Return the current local datetime reported by the weather provider."""
+    current_time = weather_data.get("current", {}).get("time")
+    if isinstance(current_time, str):
+        try:
+            return datetime.fromisoformat(current_time)
+        except ValueError:
+            pass
+
+    timezone_name = weather_data.get("timezone")
+    if timezone_name:
+        try:
+            return datetime.now(ZoneInfo(timezone_name))
+        except (ZoneInfoNotFoundError, ValueError):
+            pass
+
+    utc_offset_seconds = weather_data.get("utc_offset_seconds")
+    if utc_offset_seconds is not None:
+        try:
+            location_timezone = datetime_timezone(timedelta(seconds=int(utc_offset_seconds)))
+            return datetime.now(location_timezone)
+        except (TypeError, ValueError, OverflowError):
+            pass
+
+    return datetime.now()
+
+
 def get_hourly_data(weather_data):
     """This function extracts the hourly data from the weather data"""
 
@@ -195,7 +223,7 @@ def get_hourly_data(weather_data):
     
 
     # get the today data only
-    today_times = datetime.now().strftime("%Y-%m-%d %H")
+    today_times = get_location_current_datetime(weather_data).strftime("%Y-%m-%d %H")
     today_date, today_time = today_times.split(" ")
     hourly_time = [time for time in hourly_data.get("time", []) if time.startswith(today_date)]
     temperature_2m = hourly_data.get("temperature_2m", [])[:len(hourly_time)]
@@ -263,8 +291,18 @@ def get_air_data(air_data):
     pm2_5 = current_air_data.get("pm2_5", None)
     us_aqi = current_air_data.get("us_aqi", None)
     ozone = current_air_data.get("ozone", None)
+    timezone = air_data.get("timezone") or current_air_data.get("timezone")
+    timezone_abbr = (
+        air_data.get("timezone_abbreviation")
+        or air_data.get("timezone_abbr")
+        or current_air_data.get("timezone_abbreviation")
+        or current_air_data.get("timezone_abbr")
+    )
+
 
     return {
+        "timezone":timezone,
+        "timezone_abbr":timezone_abbr,
         "pm10": pm10,
         "pm2_5": pm2_5,
         "us_aqi": us_aqi,

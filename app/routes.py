@@ -98,6 +98,7 @@ def hourly_forecast():
 
         print('Processing AIR Data')
         air_data_current = get_air_data(air_data)
+        print("AIR INFO RES:\n", air_data_current)
 
 
         # get coords location address
@@ -121,6 +122,8 @@ def hourly_forecast():
         currentWind=current_wind,
         daylightInfo=daylight_info,
         air_info = air_data_current,
+        timezone = air_data_current.get("timezone"),
+        timezone_abbr = air_data_current.get("timezone_abbr"),
         lat = lat,
         lon = lon,
         time  = today_time,

@@ -3,7 +3,12 @@ from unittest.mock import patch
 
 import requests
 from app import create_app
-from app.utilities import get_current_uv_index, payload_builder
+from app.utilities import (
+    get_air_data,
+    get_current_uv_index,
+    get_location_current_datetime,
+    payload_builder,
+)
 
 
 class AppTestCase(unittest.TestCase):
@@ -89,6 +94,30 @@ class AppTestCase(unittest.TestCase):
         self.assertEqual(response.status_code, 502)
         self.assertEqual(response.get_json(), {"error": "Weather provider is unavailable."})
         get_weather_data.assert_called_once()
+
+
+class LocationTimezoneTestCase(unittest.TestCase):
+    def test_location_datetime_uses_provider_current_time(self):
+        weather_data = {
+            "timezone": "America/New_York",
+            "current": {"time": "2026-12-24T03:15"},
+        }
+
+        location_time = get_location_current_datetime(weather_data)
+
+        self.assertEqual(location_time.strftime("%Y-%m-%d %H"), "2026-12-24 03")
+
+    def test_air_data_reads_top_level_timezone_fields(self):
+        air_data = {
+            "timezone": "America/New_York",
+            "timezone_abbreviation": "EST",
+            "current": {"pm10": 12, "pm2_5": 8, "us_aqi": 32, "ozone": 40},
+        }
+
+        result = get_air_data(air_data)
+
+        self.assertEqual(result["timezone"], "America/New_York")
+        self.assertEqual(result["timezone_abbr"], "EST")
 
 
 class UvIndexTestCase(unittest.TestCase):
