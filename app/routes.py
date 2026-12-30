@@ -75,6 +75,7 @@ def get_weather():
 
 
 @main.get("/api/health")
+@cache.cached(timeout=60)  # Cache the health check response for 60 seconds
 def health():
     return jsonify(status="ok")
 
