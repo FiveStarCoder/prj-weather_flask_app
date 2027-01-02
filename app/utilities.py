@@ -25,7 +25,12 @@ def get_coords_loc_address(lat, lon):
         return location.address
 
     return ""
-        
+
+def get_address_coords(address:str):
+    """Return a geocoded location for an address, or None when it is not found."""
+    geolocator = Nominatim(user_agent="weather_intelligence_app")
+    return geolocator.geocode(address, language="en", exactly_one=True, timeout=8)
+
     
 def get_weather_data(payload, weather_type):
     """This functions call the external module to interact with the external api and return the results"""

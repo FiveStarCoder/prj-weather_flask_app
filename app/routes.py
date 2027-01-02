@@ -5,9 +5,10 @@ import requests
 
 
 from flask import Blueprint, current_app, jsonify, request, send_from_directory
+from geopy.exc import GeocoderServiceError
 
 # custom modules
-from .utilities import get_coords_loc_address, get_weather_data, payload_builder, validate_location, get_hourly_data, get_air_data
+from .utilities import get_address_coords, get_coords_loc_address, get_weather_data, payload_builder, validate_location, get_hourly_data, get_air_data
 from app.extentions import cache # Used to cache the api response
 
 
@@ -40,6 +41,8 @@ def get_full_weather(latitude_value, longitude_value, payload, weather_type):
     return weather_data
 
 def get_latlong_validated():
+    # get the address string first
+
     lat = request.args.get("latitude")
     lon = request.args.get("longitude")
     validate_location(lat, lon)
@@ -70,6 +73,24 @@ def get_weather():
     except requests.RequestException:
         current_app.logger.exception("Weather provider request failed")
         return jsonify(error="Weather provider is unavailable."), 502
+
+
+@main.get("/api/geocode")
+def geocode_address():
+    address = request.args.get("address", "").strip()
+    if not address:
+        return jsonify(error="A location address is required."), 400
+
+    try:
+        location = get_address_coords(address)
+    except GeocoderServiceError:
+        current_app.logger.exception("Address geocoding request failed")
+        return jsonify(error="The location search service is unavailable."), 502
+
+    if location is None:
+        return jsonify(error="No matching location was found. Try a nearby city or a more specific address."), 404
+
+    return jsonify(latitude=location.latitude, longitude=location.longitude, address=location.address)
 
 
 

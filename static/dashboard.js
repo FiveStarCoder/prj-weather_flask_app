@@ -1,9 +1,10 @@
-const coordinateForm = document.querySelector("#coordinate-search");
+const locationForm = document.querySelector("#location-search");
+const locationAddressInput = locationForm.querySelector('input[name="address"]');
 const coordinateDisplay = document.querySelector("#location-coordinates");
 const locationTimeDisplay = document.querySelector("#location-time");
 const locationAddressDisplay = document.querySelector("#location-address");
 const weatherLoadStatus = document.querySelector("#weather-load-status");
-const searchStatus = document.querySelector("#coordinate-search-status");
+const searchStatus = document.querySelector("#location-search-status");
 const unitButtons = document.querySelectorAll(".unit-option");
 const temperatureUnitStatus = document.querySelector("#temperature-unit-status");
 const temperatureUnitLabels = document.querySelectorAll("[data-temperature-unit]");
@@ -78,40 +79,73 @@ setInterval(() => {
   }
 }, 60000);
 
-coordinateForm.addEventListener("submit", async (event) => {
+locationForm.addEventListener("submit", async (event) => {
   event.preventDefault();
 
-  const formData = new FormData(coordinateForm);
-  const latitude = Number(formData.get("latitude"));
-  const longitude = Number(formData.get("longitude"));
-  const submitButton = coordinateForm.querySelector('button[type="submit"]');
-  const coordinates = formatCoordinates(latitude, longitude);
-
+  const formData = new FormData(locationForm);
+  const address = String(formData.get("address") || "").trim();
+  const submitButton = locationForm.querySelector('button[type="submit"]');
   submitButton.disabled = true;
-  searchStatus.textContent = `Searching weather for ${coordinates}…`;
-  weatherLoadStatus.textContent = `Loading weather for ${coordinates}…`;
-  coordinateDisplay.textContent = coordinates;
-  locationTimeDisplay.textContent = "Loading…";
-  locationAddressDisplay.textContent = "Resolving address…";
+  searchStatus.textContent = `Finding ${address}…`;
+  weatherLoadStatus.textContent = `Searching for ${address}…`;
 
-  const query = new URLSearchParams({
+  let latitude;
+  let longitude;
+  let coordinates;
+  let query;
+
+  try {
+    if (locationForm.dataset.latitude && locationForm.dataset.longitude) {
+      latitude = Number(locationForm.dataset.latitude);
+      longitude = Number(locationForm.dataset.longitude);
+      delete locationForm.dataset.latitude;
+      delete locationForm.dataset.longitude;
+    } else {
+      const geocodeQuery = new URLSearchParams({ address });
+      const geocodeResponse = await fetch(`/api/geocode?${geocodeQuery}`);
+      const location = await geocodeResponse.json();
+
+      if (!geocodeResponse.ok) {
+        throw new Error(location.error || "Unable to find that location.");
+      }
+
+      latitude = Number(location.latitude);
+      longitude = Number(location.longitude);
+    }
+
+    if (
+      !Number.isFinite(latitude) ||
+      latitude < -90 ||
+      latitude > 90 ||
+      !Number.isFinite(longitude) ||
+      longitude < -180 ||
+      longitude > 180
+    ) {
+      throw new Error("The location search returned invalid coordinates.");
+    }
+
+    coordinates = formatCoordinates(latitude, longitude);
+    query = new URLSearchParams({
       latitude: String(latitude),
       longitude: String(longitude),
     });
 
-  try {
-  
     const response = await fetch(`/api/weather?${query}`);
     const result = await response.json();
-
     if (!response.ok) {
       throw new Error(result.error || "Unable to retrieve weather for this location.");
     }
 
     coordinateDisplay.textContent = coordinates;
-    searchStatus.textContent = `Weather request completed for ${coordinates}.`;
+    weatherLoadStatus.textContent = `Loading weather for ${coordinates}…`;
+    locationTimeDisplay.textContent = "Loading…";
+    locationAddressDisplay.textContent = "Resolving address…";
+    searchStatus.textContent = `Weather request started for ${address}.`;
   } catch (error) {
-    searchStatus.textContent = error.message;
+    const message = error instanceof Error ? error.message : "Unable to search for this location.";
+    searchStatus.textContent = message;
+    weatherLoadStatus.textContent = message;
+    return;
   } finally {
     submitButton.disabled = false;
   }
@@ -263,6 +297,7 @@ coordinateForm.addEventListener("submit", async (event) => {
     const locationAddress = payload.location_address.trim();
     locationAddressDisplay.textContent = locationAddress || "Address unavailable";
     weatherLoadStatus.textContent = `Weather loaded for ${coordinates}.`;
+    searchStatus.textContent = `Weather request completed for ${coordinates}.`;
     const currentTemperature = Number(payload.current_hour_temp);
     const currentCloudCover = Number(payload.cloud_cover);
     const currentHumidity = Number(payload.current_humidity);
@@ -754,10 +789,12 @@ unitButtons.forEach((button) => {
 
 function initializeDashboardLocation() {
   const params = new URLSearchParams(window.location.search);
+  const addressParam = params.get("address");
   const latitudeParam = params.has("latitude") ? params.get("latitude") : params.get("lat");
   const longitudeParam = params.has("longitude") ? params.get("longitude") : params.get("lon");
-  let latitude = 40.7128;
-  let longitude = -74.006;
+  if (addressParam !== null) {
+    locationAddressInput.value = addressParam;
+  }
 
   if (latitudeParam !== null || longitudeParam !== null) {
     if (
@@ -770,26 +807,31 @@ function initializeDashboardLocation() {
       return;
     }
 
-    latitude = Number(latitudeParam);
-    longitude = Number(longitudeParam);
+    const latitude = Number(latitudeParam);
+    const longitude = Number(longitudeParam);
+    if (
+      !Number.isFinite(latitude) ||
+      !Number.isFinite(longitude) ||
+      latitude < -90 ||
+      latitude > 90 ||
+      longitude < -180 ||
+      longitude > 180
+    ) {
+      weatherLoadStatus.textContent = "The URL contains invalid coordinates.";
+      return;
+    }
+
+    locationForm.dataset.latitude = String(latitude);
+    locationForm.dataset.longitude = String(longitude);
   }
 
-  if (
-    !Number.isFinite(latitude) ||
-    !Number.isFinite(longitude) ||
-    latitude < -90 ||
-    latitude > 90 ||
-    longitude < -180 ||
-    longitude > 180
-  ) {
-    weatherLoadStatus.textContent = "The URL contains invalid coordinates.";
-    return;
-  }
-
-  coordinateForm.querySelector('input[name="latitude"]').value = String(latitude);
-  coordinateForm.querySelector('input[name="longitude"]').value = String(longitude);
-  coordinateForm.requestSubmit();
+  locationForm.requestSubmit();
 }
+
+locationAddressInput.addEventListener("input", () => {
+  delete locationForm.dataset.latitude;
+  delete locationForm.dataset.longitude;
+});
 
 initializeDashboardLocation();
 

@@ -22,9 +22,9 @@ probability (0–100) for each point. The route currently returns illustrative
 sample data; replace this response with the desired weather data source to
 populate the chart dynamically.
 
-Submitting the coordinate search sends `latitude` and `longitude` as query
-parameters to `GET /api/weather`. Flask validates their ranges and forwards
-them to the weather provider.
+Search for weather by entering a city, street address, or landmark. The
+`GET /api/geocode` endpoint resolves the address to coordinates, which are
+then sent to `GET /api/weather` and `GET /api/hourly`.
 
 ## Project layout
 

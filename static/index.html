@@ -48,14 +48,13 @@
           <p class="location-status" id="weather-load-status" role="status" aria-live="polite">Loading New York weather…</p>
         </div>
         <div class="location-tools">
-          <form class="coordinate-search" id="coordinate-search" aria-label="Search by coordinates">
-            <input type="number" name="latitude" min="-90" max="90" step="any" placeholder="Lat" aria-label="Latitude" required value="40.7128">
-            <input type="number" name="longitude" min="-180" max="180" step="any" placeholder="Lon" aria-label="Longitude" required value="-74.006">
-            <button type="submit" aria-label="Search coordinates" title="Search coordinates">
+          <form class="location-search" id="location-search" aria-label="Search by address">
+            <input type="text" name="address" placeholder="Enter a city, address, or landmark" aria-label="Location address" autocomplete="street-address" required value="New York, NY">
+            <button type="submit" aria-label="Search location" title="Search location">
               <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.2"/><path d="m15.4 15.4 4.2 4.2"/></svg>
             </button>
           </form>
-          <span class="visually-hidden" id="coordinate-search-status" aria-live="polite"></span>
+          <span class="visually-hidden" id="location-search-status" aria-live="polite"></span>
           <div class="unit-selector" role="group" aria-label="Temperature units">
             <button class="unit-option" type="button" data-unit="C" aria-pressed="true">°C</button>
             <button class="unit-option" type="button" data-unit="F" aria-pressed="false">°F</button>

@@ -1,4 +1,5 @@
 import unittest
+from types import SimpleNamespace
 from unittest.mock import patch
 
 import requests
@@ -18,9 +19,9 @@ class AppTestCase(unittest.TestCase):
     def test_home_page_serves_dashboard(self):
         with self.client.get("/") as response:
             self.assertEqual(response.status_code, 200)
-            self.assertIn(b'id="coordinate-search"', response.data)
-            self.assertIn(b'name="latitude"', response.data)
-            self.assertIn(b'name="longitude"', response.data)
+            self.assertIn(b'id="location-search"', response.data)
+            self.assertIn(b'name="address"', response.data)
+            self.assertIn(b'placeholder="Enter a city, address, or landmark"', response.data)
             self.assertIn(b'id="theme-toggle"', response.data)
 
     def test_dashboard_stylesheet_is_served(self):
@@ -40,6 +41,35 @@ class AppTestCase(unittest.TestCase):
 
         self.assertEqual(response.status_code, 200)
         self.assertEqual(response.get_json(), {"status": "ok"})
+
+    @patch("app.routes.get_address_coords")
+    def test_geocode_endpoint_returns_coordinates_for_address(self, get_address_coords):
+        get_address_coords.return_value = SimpleNamespace(
+            latitude=40.7128, longitude=-74.006, address="New York, NY"
+        )
+
+        response = self.client.get("/api/geocode?address=New%20York%2C%20NY")
+
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(
+            response.get_json(),
+            {"latitude": 40.7128, "longitude": -74.006, "address": "New York, NY"},
+        )
+        get_address_coords.assert_called_once_with("New York, NY")
+
+    def test_geocode_endpoint_rejects_empty_address(self):
+        response = self.client.get("/api/geocode?address=%20%20")
+
+        self.assertEqual(response.status_code, 400)
+        self.assertIn("error", response.get_json())
+
+    @patch("app.routes.get_address_coords", return_value=None)
+    def test_geocode_endpoint_reports_unknown_address(self, get_address_coords):
+        response = self.client.get("/api/geocode?address=Nowhere")
+
+        self.assertEqual(response.status_code, 404)
+        self.assertIn("error", response.get_json())
+        get_address_coords.assert_called_once_with("Nowhere")
 
     def test_hourly_forecast_endpoint(self):
         response = self.client.get("/api/hourly")
